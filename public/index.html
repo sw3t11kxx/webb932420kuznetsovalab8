@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Календарь событий с напоминаниями: добавление, редактирование, фильтры по дате.">
+	<meta name="color-scheme" content="dark light">
+	<meta name="theme-color" content="#0a0e27">
+	<title>Календарь событий — Кузнецова Светлана</title>
+
+	<link rel="manifest" href="/manifest.json">
+	<link rel="icon" href="/images/icon-192.png" type="image/png">
+	<link rel="apple-touch-icon" href="/images/icon-192.png">
+	<link rel="stylesheet" href="/style.css">
+</head>
+<body class="theme-dark">
+	<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+	<header class="site-header">
+		<div class="site-header__text">
+			<h1>Календарь событий</h1>
+			<p>Наблюдения, лекции и встречи с напоминаниями</p>
+		</div>
+		<button type="button" id="theme-toggle" class="btn btn--secondary" aria-pressed="false">Светлая тема</button>
+	</header>
+
+	<main id="main" class="layout">
+		<noscript><p class="banner banner--error">Для работы календаря нужен включённый JavaScript.</p></noscript>
+
+		<!-- Управление: добавление, вид, фильтры -->
+		<section class="controls" aria-labelledby="controls-title">
+			<h2 id="controls-title" class="visually-hidden">Управление календарём</h2>
+
+			<button type="button" id="add-btn" class="btn btn--primary">+ Добавить событие</button>
+
+			<div class="tabs" role="tablist" aria-label="Вид календаря">
+				<button type="button" role="tab" id="tab-list" data-view="list" aria-selected="true" aria-controls="calendar-panel">Список</button>
+				<button type="button" role="tab" id="tab-day" data-view="day" aria-selected="false" aria-controls="calendar-panel" tabindex="-1">День</button>
+			</div>
+
+			<div class="toolbar">
+				<div id="filters" class="filters" role="group" aria-label="Фильтр по периоду">
+					<button type="button" class="btn btn--secondary" data-filter="today" aria-pressed="false">Сегодня</button>
+					<button type="button" class="btn btn--secondary" data-filter="week" aria-pressed="false">Неделя</button>
+					<button type="button" class="btn btn--secondary" data-filter="all" aria-pressed="true">Все</button>
+				</div>
+
+				<div id="day-nav" class="day-nav" role="group" aria-label="Переход между днями" hidden>
+					<button type="button" id="prev-day" class="btn btn--secondary" aria-label="Предыдущий день">←</button>
+					<button type="button" id="today-btn" class="btn btn--secondary">Сегодня</button>
+					<button type="button" id="next-day" class="btn btn--secondary" aria-label="Следующий день">→</button>
+				</div>
+
+				<div class="field field--inline">
+					<label for="date-input">Показать за дату</label>
+					<input type="date" id="date-input">
+				</div>
+			</div>
+		</section>
+
+		<!-- События -->
+		<section id="calendar-panel" class="panel" role="tabpanel" aria-labelledby="tab-list">
+			<h2 id="panel-title">Все события</h2>
+			<p id="summary" class="panel__summary" role="status">Загрузка…</p>
+			<p id="error-banner" class="banner banner--error" role="alert" hidden></p>
+
+			<div id="events-container"></div>
+			<p id="empty-message" class="empty" hidden>Событий нет. Нажмите «Добавить событие».</p>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<p>&copy; 2026 Кузнецова Светлана · ЛР №8</p>
+	</footer>
+
+	<!-- Сообщения и напоминания -->
+	<div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+	<!-- Модальное окно: создание и редактирование -->
+	<dialog id="event-dialog" aria-labelledby="event-dialog-title">
+		<form id="event-form" novalidate>
+			<h2 id="event-dialog-title">Новое событие</h2>
+
+			<div class="field">
+				<label for="event-title">Название <span aria-hidden="true">*</span></label>
+				<input type="text" id="event-title" name="title" maxlength="100" required
+					aria-describedby="event-title-error" autocomplete="off">
+				<p id="event-title-error" class="field-error" hidden></p>
+			</div>
+
+			<div class="field">
+				<label for="event-datetime">Дата и время <span aria-hidden="true">*</span></label>
+				<input type="datetime-local" id="event-datetime" name="date_time" required
+					aria-describedby="event-datetime-error">
+				<p id="event-datetime-error" class="field-error" hidden></p>
+			</div>
+
+			<div class="field">
+				<label for="event-location">Место</label>
+				<input type="text" id="event-location" name="location" maxlength="100"
+					aria-describedby="event-location-error" autocomplete="off">
+				<p id="event-location-error" class="field-error" hidden></p>
+			</div>
+
+			<div class="field">
+				<label for="event-reminder">Напомнить за (минут) <span aria-hidden="true">*</span></label>
+				<input type="number" id="event-reminder" name="reminder_minutes" min="1" max="10080" step="1" required
+					aria-describedby="event-reminder-error">
+				<p id="event-reminder-error" class="field-error" hidden></p>
+			</div>
+
+			<p id="form-error" class="banner banner--error" role="alert" hidden></p>
+
+			<div class="dialog-actions">
+				<button type="button" id="event-cancel" class="btn btn--secondary">Отмена</button>
+				<button type="submit" id="event-submit" class="btn btn--primary">Добавить</button>
+			</div>
+		</form>
+	</dialog>
+
+	<!-- Модальное окно: подтверждение удаления -->
+	<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+		<form method="dialog">
+			<h2 id="confirm-title">Подтверждение</h2>
+			<p id="confirm-text"></p>
+			<div class="dialog-actions">
+				<button type="submit" value="cancel" class="btn btn--secondary">Отмена</button>
+				<button type="submit" value="confirm" class="btn btn--primary">Удалить</button>
+			</div>
+		</form>
+	</dialog>
+
+	<script type="module" src="/js/main.js"></script>
+</body>
+</html>
