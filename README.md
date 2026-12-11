@@ -185,3 +185,9 @@ curl.exe -X DELETE http://localhost:3000/api/events/1
 
 - Напоминания — эмуляция: сообщение на странице, пока она открыта (системные уведомления не используются).
 - Счёт идёт по таймеру 30 секунд, поэтому сообщение может появиться с задержкой до 30 секунд.
+<img width="629" height="586" alt="1796896563176_{9FA40B12-9AE4-4108-95B6-D7504D957F91}" src="https://github.com/user-attachments/assets/02fbc407-c1db-4e03-8877-5e5053076a65" />
+<img width="636" height="655" alt="1796896515213_{EE0F30E0-3555-4575-8C16-B89C0D02EAD1}" src="https://github.com/user-attachments/assets/61c50b12-8cc4-4f7e-8a12-4a7f88016476" />
+<img width="635" height="558" alt="1796896466718_{1335C284-5237-4FF5-8229-C1BD9469A6C8}" src="https://github.com/user-attachments/assets/3c6424f8-961d-4341-89c2-504db0e00bcd" />
+
+
+
